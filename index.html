@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Teen 主日资料库</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&display=swap">
+<style>
+/* Layout: a lesson-plan ledger. Weekly sheets; each sheet = date stub on the left, roles + material slots on the right. */
+:root{
+  --bg:#f4f6f5; --sheet:#ffffff; --ink:#14262d; --muted:#5d6f74; --line:#d9e2e1;
+  --deep:#0f2a33; --sea:#1f6f78; --sea-soft:#e3f0f0; --flame:#e8743b; --flame-soft:#fbe7dc; --gold:#b9821a; --red:#b2453a; --red-soft:#f7e3e0;
+  --display:"Noto Serif SC","Songti SC","STSong",serif;
+  --body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b1c22; --sheet:#112830; --ink:#e7efee; --muted:#9db1b3; --line:#244149;
+  --deep:#e7efee; --sea:#5fb8bf; --sea-soft:#163a42; --flame:#f08a55; --flame-soft:#3b2519; --gold:#e3b04d; --red:#ec8a7e; --red-soft:#3a1f1c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1c22; --sheet:#112830; --ink:#e7efee; --muted:#9db1b3; --line:#244149;
+  --deep:#e7efee; --sea:#5fb8bf; --sea-soft:#163a42; --flame:#f08a55; --flame-soft:#3b2519; --gold:#e3b04d; --red:#ec8a7e; --red-soft:#3a1f1c; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--flame);outline-offset:2px}
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.kicker{font-size:13px;letter-spacing:.18em;color:var(--muted)}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(30px,5.5vw,46px);line-height:1.1;margin:4px 0 0;color:var(--deep);text-wrap:balance}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--sea);display:inline-block}
+.dot.no{background:transparent;border:2px solid var(--line)}
+.intro{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 16px;font-size:14px;color:var(--muted)}
+.intro b{color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.filters button{border:1px solid var(--line);background:var(--sheet);border-radius:999px;padding:5px 14px;font-size:14px}
+.filters button[aria-pressed="true"]{background:var(--deep);color:var(--bg);border-color:var(--deep)}
+.weeks{display:flex;flex-direction:column;gap:14px}
+.mhead{font-family:var(--display);font-weight:900;font-size:20px;color:var(--muted);margin:14px 0 -2px;letter-spacing:.06em}
+.week{display:grid;grid-template-columns:118px minmax(0,1fr);background:var(--sheet);border:1px solid var(--line);border-radius:14px;overflow:hidden;scroll-margin-top:16px}
+.week.now{border:2px solid var(--flame);box-shadow:0 6px 24px -14px var(--flame)}
+.week.xmas .stub{background:var(--red-soft)}
+.week.past .stub{opacity:.7}
+.stub{background:var(--sea-soft);padding:16px 12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:2px}
+.week.now .stub{background:var(--flame-soft)}
+.stub .m{font-size:13px;color:var(--muted);letter-spacing:.1em}
+.stub .d{font-family:var(--display);font-weight:900;font-size:40px;line-height:1;color:var(--deep);font-variant-numeric:tabular-nums}
+.stub .d.tbd{font-size:26px}
+.stub .wd{font-size:13px;color:var(--muted)}
+.stub .badge{margin-top:8px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--flame);color:#fff}
+.body{padding:16px 18px 14px;min-width:0}
+.head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.code{font-size:13px;font-weight:700;color:var(--sea);letter-spacing:.06em}
+.week.xmas .code{color:var(--red)}
+.head h2{font-family:var(--display);font-weight:600;font-size:22px;margin:0;line-height:1.3;text-wrap:balance}
+.en{color:var(--muted);font-size:14px}
+.roles{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 10px;font-size:14px}
+.roles b{font-weight:600;color:var(--muted);margin-right:4px;font-size:13px}
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.slot{font-size:12px;border-radius:6px;padding:2px 8px;border:1px solid var(--line);color:var(--muted)}
+.slot.on{background:var(--sea-soft);border-color:transparent;color:var(--sea);font-weight:600}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px 18px}
+.grp{min-width:0}
+.grp h3{font-size:13px;letter-spacing:.08em;color:var(--muted);margin:6px 0 4px;font-weight:600}
+.item{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line);min-width:0}
+.item .nm{flex:1;min-width:0;font-size:15px;overflow-wrap:anywhere}
+.item .sz{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.act{border:1px solid var(--line);background:transparent;border-radius:8px;padding:2px 10px;font-size:13px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.act.primary{background:var(--sea);border-color:var(--sea);color:#fff}
+.act:hover{border-color:var(--sea)}
+.empty{font-size:14px;color:var(--muted);padding:4px 0}
+.note{font-size:13px;color:var(--gold);margin-top:6px}
+.foot{margin-top:28px;font-size:13px;color:var(--muted)}
+.viewer{position:fixed;inset:0;z-index:20;background:rgba(6,16,20,.86);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.vbar{display:flex;gap:10px;align-items:center;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:var(--sheet);border-bottom:1px solid var(--line)}
+.vbar .t{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbody{flex:1;overflow:auto;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;align-items:center;gap:12px}
+.vbody canvas{max-width:100%;height:auto;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+.vbody pre{white-space:pre-wrap;max-width:760px;width:100%;background:var(--sheet);color:var(--ink);padding:18px;border-radius:10px;font-family:var(--body);font-size:15px;line-height:1.8}
+.vmsg{color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--deep);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;z-index:30}
+@media (max-width:620px){.week{grid-template-columns:1fr}.stub{flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 16px}.stub .d{font-size:28px}.stub .badge{margin:0 0 0 auto}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.lock{max-width:420px;margin:12vh auto 0;background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:28px 24px;text-align:center}
+.lock h1{font-size:32px}
+.lock p{color:var(--muted);font-size:14px;margin:10px 0 18px}
+.lock form{display:flex;flex-direction:column;gap:10px}
+.lock input[type=password]{font:inherit;font-size:18px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-align:center}
+.lock button{background:var(--sea);color:#fff;border:0;border-radius:10px;padding:10px;font-size:16px;font-weight:600}
+.lock label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;justify-content:center}
+.lock .err{color:var(--flame);font-size:14px;min-height:1.4em;margin:0}
+.logout{border:1px solid var(--line);background:var(--sheet);border-radius:999px;padding:5px 14px;font-size:13px;color:var(--muted)}
+</style>
+
+<div class="wrap">
+ <section class="lock" id="lock">
+  <div class="kicker">青少年事工 · 2026 秋冬</div>
+  <h1>Teen 主日资料库</h1>
+  <p>这是教会青少年事工老师用的资料库，请输入团队里发的访问密码。</p>
+  <form id="pwform">
+   <input type="password" id="pw" autocomplete="current-password" placeholder="访问密码" aria-label="访问密码" required>
+   <label><input type="checkbox" id="remember" checked>在这台设备上记住我</label>
+   <button type="submit" id="go">进入</button>
+   <p class="err" id="err" role="alert"></p>
+  </form>
+ </section>
+
+ <div id="app" hidden>
+  <header class="top">
+    <div>
+      <div class="kicker">青少年事工 · 2026 秋冬</div>
+      <h1>Teen 主日资料库</h1>
+    </div>
+    <div class="legend"><span><i class="dot"></i>已备好</span><span><i class="dot no"></i>还没有</span><button type="button" class="logout" id="logout">退出</button></div>
+  </header>
+  <p class="intro">每一周一张卡：<b>讲员、接待、周六线上</b>是谁，以及这周的<b>周六线上课件、周日课件、讲员脚本、中英文教材、话语课件、小要理问答</b>。点“查看 / 预览”直接在网页里看，点“下载”保存到手机或电脑。</p>
+  <nav class="filters" id="filters" aria-label="筛选周次">
+    <button type="button" aria-pressed="true" data-f="up">本周和之后</button>
+    <button type="button" aria-pressed="false" data-f="all">全部周次</button>
+    <button type="button" aria-pressed="false" data-f="past">已经讲过</button>
+  </nav>
+  <div class="weeks" id="weeks"></div>
+  <p class="foot">课程：Lifeway The Gospel Project（ESV）。原版教材和中文翻译仅供本教会教学使用，请不要转发到教会以外，也不要把密码发到团队以外。小要理问答的中文是暂译稿。<br>PPT 的“预览”只有页面，不含讲员备注；要编辑或看备注请“下载”。话语课件和圣诞剧网站会在新窗口打开。</p>
+ </div>
+</div>
+
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="vtitle">
+  <div class="vbar"><span class="t" id="vtitle"></span><button type="button" class="act" id="vdl">下载</button><button type="button" class="act primary" id="vclose">关闭</button></div>
+  <div class="vbody" id="vbody"></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+let FILES = [], WEEKS = [], LINKS = {}, KEY = null;
+const CATS = [['sat','周六线上'],['ppt','周日课件'],['script','讲员脚本'],['zh','中文版教材'],['orig','原版教材'],['word','话语课件'],['wsc','小要理问答'],['print','物资打印'],['link','相关网站'],['msg','发送文字']];
+const SLOTS = ['sat','ppt','script','zh','orig','word'];
+const WD = ['周日','周一','周二','周三','周四','周五','周六'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mb = n => n > 1e6 ? (n/1e6).toFixed(1)+' MB' : Math.max(1,Math.round(n/1e3))+' KB';
+const today = new Date(); today.setHours(0,0,0,0);
+const day = s => { if (!s) return new Date(9e15); const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e) {} }, del(k){ try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch(e) {} } };
+let filter = store.get('teen-filter') || 'up';
+
+const b64 = { to: u => btoa(String.fromCharCode(...new Uint8Array(u))), from: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)) };
+async function deriveKey(pw){
+  const kdf = await (await fetch('kdf.json', {cache:'no-store'})).json();
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt:b64.from(kdf.salt), iterations:kdf.iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, true, ['decrypt']);
+}
+async function decrypt(url){
+  const buf = new Uint8Array(await (await fetch(url)).arrayBuffer());
+  return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv:buf.slice(0,12)}, KEY, buf.slice(12)));
+}
+async function unlock(key){
+  KEY = key;
+  const data = JSON.parse(new TextDecoder().decode(await decrypt('data.bin?v=' + Date.now())));
+  FILES = data.FILES; WEEKS = data.WEEKS; LINKS = data.LINKS;
+  $('#lock').hidden = true; $('#app').hidden = false; render(); go();
+}
+$('#pwform').addEventListener('submit', async e => {
+  e.preventDefault(); $('#err').textContent = ''; $('#go').disabled = true; $('#go').textContent = '正在打开…';
+  try {
+    const key = await deriveKey($('#pw').value.trim());
+    await unlock(key);
+    const raw = b64.to(await crypto.subtle.exportKey('raw', key));
+    if ($('#remember').checked) store.set('teen-key', raw); else try { sessionStorage.setItem('teen-key', raw); } catch(e) {}
+  } catch (err) {
+    KEY = null; $('#err').textContent = (err && err.name === 'OperationError') ? '密码不对，请再试一次。' : '打不开，请检查网络后再试。';
+  }
+  $('#go').disabled = false; $('#go').textContent = '进入';
+});
+$('#logout').onclick = () => { store.del('teen-key'); location.reload(); };
+(async () => {
+  let raw = store.get('teen-key'); try { raw = raw || sessionStorage.getItem('teen-key'); } catch(e) {}
+  if (!raw) return;
+  try { await unlock(await crypto.subtle.importKey('raw', b64.from(raw), {name:'AES-GCM'}, true, ['decrypt'])); }
+  catch (e) { store.del('teen-key'); $('#lock').hidden = false; $('#app').hidden = true; }
+})();
+
+function render(){
+  document.querySelectorAll('#filters button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === filter)));
+  const nowKey = (WEEKS.find(w => day(w[1]) >= today) || WEEKS[WEEKS.length-1])[0];
+  const nowIdx = WEEKS.findIndex(w => w[0] === nowKey);
+  let lastMonth = '';
+  const html = WEEKS.map((w, i) => {
+    const [k,date,code,zh,en,ref,sp,host,sat,note] = w;
+    const past = i < nowIdx, now = i === nowIdx;
+    if (filter === 'up' && past) return '';
+    if (filter === 'past' && !past) return '';
+    const d = date ? day(date) : null, files = FILES.filter(f => f[0] === k), links = LINKS[k] || {};
+    const month = d ? (d.getMonth()+1) + ' 月' : '待排课程';
+    const mh = month !== lastMonth ? `<div class="mhead">${month}</div>` : ''; lastMonth = month;
+    const has = c => (links[c] && links[c].length) || files.some(f => f[1] === c);
+    const groups = CATS.filter(([c]) => has(c)).map(([c,label]) => {
+      const lrows = (links[c] || []).map(([t,p]) => `<div class="item"><span class="nm">${esc(t)}</span><a class="act primary" href="${esc(p)}" target="_blank" rel="noopener">打开</a></div>`).join('');
+      const frows = files.filter(f => f[1] === c).map(f => {
+        const ext = f[4].split('.').pop().toLowerCase(), ppt = ext === 'pptx';
+        return `<div class="item"><span class="nm">${esc(f[2])}</span><span class="sz">${ext.toUpperCase()} · ${mb(f[5])}</span><button type="button" class="act primary" data-view="${f[3]}">${ppt ? '预览' : '查看'}</button><button type="button" class="act" data-dl="${f[3]}">下载</button></div>`;
+      }).join('');
+      return `<div class="grp"><h3>${label}</h3>${lrows}${frows}</div>`;
+    }).join('');
+    const slots = SLOTS.map(c => `<span class="slot ${has(c)?'on':''}">${CATS.find(x=>x[0]===c)[1]}</span>`).join('');
+    const stub = d ? `<span class="m">${d.getMonth()+1} 月</span><span class="d">${d.getDate()}</span><span class="wd">${WD[d.getDay()]}</span>` : `<span class="m">日期</span><span class="d tbd">待排</span>`;
+    return `${mh}<article class="week ${now?'now':''} ${past?'past':''} ${k==='1220'?'xmas':''}" id="w${k}">
+      <div class="stub">${stub}${now?'<span class="badge">本周</span>':''}</div>
+      <div class="body">
+        <div class="head"><span class="code">${esc(code)}</span><h2>${esc(zh)}</h2>${en?`<span class="en">${esc(en)}${ref?' · '+esc(ref):''}</span>`:''}</div>
+        <div class="roles"><span><b>讲员</b>${esc(sp)}</span><span><b>接待</b>${esc(host)}</span><span><b>周六线上</b>${esc(sat)}</span></div>
+        ${k==='1220' ? '' : `<div class="slots">${slots}</div>`}
+        ${groups ? `<div class="groups">${groups}</div>` : '<div class="empty">资料还没有放上来。</div>'}
+        ${note ? `<div class="note">${esc(note)}</div>` : ''}
+      </div></article>`;
+  }).join('');
+  $('#weeks').innerHTML = html || '<div class="empty">没有符合的周次。</div>';
+}
+$('#filters').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; store.set('teen-filter', filter); render(); });
+
+function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3200); }
+const MIME = {pdf:'application/pdf', txt:'text/plain;charset=utf-8', pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
+async function download(id){
+  const f = FILES.find(x => x[3] === id); if (!f) return;
+  toast('正在准备：' + f[4]);
+  try {
+    const bytes = await decrypt('d/' + id), ext = f[4].split('.').pop().toLowerCase();
+    const url = URL.createObjectURL(new Blob([bytes], {type: MIME[ext] || 'application/octet-stream'}));
+    const a = document.createElement('a'); a.href = url; a.download = f[4]; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) { toast('下载失败，请检查网络后再试。'); }
+}
+let current = null, renderToken = 0;
+async function view(id){
+  const f = FILES.find(x => x[3] === id); if (!f) return;
+  const ppt = !!f[6]; current = id; const token = ++renderToken;
+  $('#vtitle').textContent = f[2] + (ppt ? '（预览，不含备注）' : '');
+  const body = $('#vbody'); body.innerHTML = '<p class="vmsg">正在打开…</p>';
+  $('#viewer').hidden = false; $('#vclose').focus();
+  try {
+    const bytes = await decrypt('d/' + (ppt ? f[6] : id));
+    if (token !== renderToken) return;
+    if (f[4].toLowerCase().endsWith('.txt')) { body.innerHTML = ''; const pre = document.createElement('pre'); pre.textContent = new TextDecoder().decode(bytes); body.appendChild(pre); return; }
+    if (!window.pdfjsLib) throw new Error('nolib');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+    if (token !== renderToken) return; body.innerHTML = '';
+    const w = Math.min(body.clientWidth - 32, 900), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    for (let i = 1; i <= pdf.numPages; i++) {
+      if (token !== renderToken) return;
+      const page = await pdf.getPage(i), v1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: (w / v1.width) * dpr });
+      const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; c.style.width = (vp.width / dpr) + 'px';
+      c.setAttribute('aria-label', f[2] + ' 第 ' + i + ' 页'); body.appendChild(c);
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    }
+  } catch (e) { if (token === renderToken) body.innerHTML = '<p class="vmsg">这份文件在网页里打不开，请用“下载”保存后再看。</p>'; }
+}
+function closeView(){ renderToken++; $('#viewer').hidden = true; $('#vbody').innerHTML = ''; current = null; }
+$('#vclose').onclick = closeView; $('#vdl').onclick = () => current && download(current);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#viewer').hidden) closeView(); });
+$('#weeks').addEventListener('click', e => { const v = e.target.closest('[data-view]'), d = e.target.closest('[data-dl]'); if (v) view(v.dataset.view); else if (d) download(d.dataset.dl); });
+function go(){ const id = location.hash.slice(1); const el = id && document.getElementById(id); if (el) { if (el.classList.contains('past') && filter === 'up') { filter = 'all'; render(); } document.getElementById(id).scrollIntoView(); } }
+addEventListener('hashchange', go);
+</script>
+
+</body>
+</html>
